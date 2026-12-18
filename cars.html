@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Marketplace</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+        }
+        header {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 1rem 0;
+        }
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 20px;
+        }
+        .car-card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin: 15px;
+            width: 300px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .car-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #e5e5ea;
+        }
+        .car-card .details { padding: 15px; }
+        .car-card .details h3 { margin: 0; color: #333; }
+        .car-card .details p { color: #666; margin: 5px 0; }
+        .car-card .details .price { color: #e67e22; font-weight: bold; }
+        .error { color: #b00020; text-align: center; margin: 30px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Car Marketplace</h1>
+    </header>
+    <div class="container" id="car-container"></div>
+
+    <script>
+    // รูปสำรอง กรณีลิงก์รูปในไฟล์ JSON โหลดไม่ได้
+    const FALLBACK_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200">' +
+        '<rect width="100%" height="100%" fill="#e5e5ea"/>' +
+        '<text x="50%" y="50%" fill="#888" font-family="Arial" font-size="16" ' +
+        'text-anchor="middle" dominant-baseline="middle">No image</text></svg>');
+
+    const container = document.getElementById('car-container');
+
+    fetch('cars.json')
+        .then(response => {
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return response.json();
+        })
+        .then(cars => {
+            cars.forEach(car => {
+                const card = document.createElement('div');
+                card.classList.add('car-card');
+                card.innerHTML = `
+                    <img src="${car.image}" alt="${car.name}">
+                    <div class="details">
+                        <h3>${car.name}</h3>
+                        <p>${car.description}</p>
+                        <p class="price">${car.price}</p>
+                    </div>`;
+                card.querySelector('img').onerror = function () {
+                    this.onerror = null;
+                    this.src = FALLBACK_IMG;
+                };
+                container.appendChild(card);
+            });
+        })
+        .catch(error => {
+            console.error('Error loading car data:', error);
+            container.innerHTML =
+                '<p class="error">โหลดข้อมูลรถไม่ได้ ตรวจสอบว่ารันผ่าน Local Server ' +
+                '(python -m http.server 8000) ไม่ใช่เปิดไฟล์ตรง ๆ</p>';
+        });
+    </script>
+</body>
+</html>

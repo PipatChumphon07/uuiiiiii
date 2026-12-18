@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TensorFlow.js Image Classification</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1"></script>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 640px; margin: 30px auto; padding: 0 16px; }
+        #uploadedImage { max-width: 300px; display: none; margin-top: 16px; border-radius: 6px; }
+        #result { margin-top: 16px; }
+    </style>
+</head>
+<body>
+    <h1>TensorFlow.js Image Classification</h1>
+    <input type="file" id="imageUploader" accept="image/*" disabled />
+    <div id="result"><p>กำลังโหลดโมเดล MobileNet...</p></div>
+    <img id="uploadedImage" alt="Uploaded Preview" />
+
+    <script>
+        const imageUploader = document.getElementById('imageUploader');
+        const resultDiv = document.getElementById('result');
+        const uploadedImage = document.getElementById('uploadedImage');
+
+        async function main() {
+            // โหลดโมเดล MobileNet (ใช้แพ็กเกจสำเร็จรูป ไม่ต้องจัดการ label เอง)
+            const model = await mobilenet.load({ version: 2, alpha: 1.0 });
+            resultDiv.innerHTML = '<p>โหลดโมเดลแล้ว อัปโหลดรูปเพื่อจำแนกประเภท</p>';
+            imageUploader.disabled = false;
+
+            imageUploader.addEventListener('change', event => {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = e => {
+                    uploadedImage.onload = async () => {
+                        resultDiv.innerHTML = '<p>กำลังวิเคราะห์...</p>';
+                        const predictions = await model.classify(uploadedImage, 3);
+                        resultDiv.innerHTML = predictions.map(p =>
+                            `<p><strong>${p.className}</strong> — ${(p.probability * 100).toFixed(2)}%</p>`
+                        ).join('');
+                    };
+                    uploadedImage.src = e.target.result;
+                    uploadedImage.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        main().catch(err => {
+            console.error(err);
+            resultDiv.innerHTML = '<p style="color:#b00020">โหลดโมเดลไม่สำเร็จ: ' + err.message + '</p>';
+        });
+    </script>
+</body>
+</html>
